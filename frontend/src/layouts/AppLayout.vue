@@ -1,7 +1,8 @@
 <template>
   <div class="app-layout">
+    <div class="sidebar-overlay" v-if="isMobileOpen" @click="isMobileOpen = false"></div>
     <!-- Sidebar -->
-    <aside class="sidebar" :class="{ collapsed: isCollapsed }">
+    <aside class="sidebar" :class="{ collapsed: isCollapsed && !isMobileOpen, 'mobile-open': isMobileOpen }">
       <div class="sidebar-header">
         <div class="sidebar-logo" v-if="!isCollapsed">
           <span class="logo-icon">⚡</span>
@@ -41,9 +42,9 @@
             <div class="user-role">{{ auth.userRole }}</div>
           </div>
         </div>
-        <button class="logout-btn" @click="handleLogout" :title="isCollapsed ? 'Logout' : ''">
+        <button class="logout-btn" @click="handleLogout" :title="(isCollapsed && !isMobileOpen) ? t('topbar.logout') : ''">
           <span>🚪</span>
-          <span v-if="!isCollapsed">Keluar</span>
+          <span v-if="!isCollapsed || isMobileOpen">{{ t('topbar.logout') }}</span>
         </button>
       </div>
     </aside>
@@ -52,17 +53,26 @@
     <main class="app-main" :class="{ collapsed: isCollapsed }">
       <!-- Top Bar -->
       <header class="topbar">
-        <div class="topbar-left">
+        <div class="topbar-left" style="display:flex; align-items:center; gap:12px;">
+          <button @click="isMobileOpen = true" class="btn btn-ghost btn-icon mobile-only" title="Open Menu">
+            ☰
+          </button>
           <h2 class="topbar-title">{{ currentPageTitle }}</h2>
         </div>
         <div class="topbar-right">
+          <button @click="toggleDark()" class="btn btn-ghost btn-icon" title="Toggle Theme">
+            {{ isDark ? '🌙' : '☀️' }}
+          </button>
+          <button @click="toggleLocale" class="btn btn-ghost btn-icon" style="font-weight: bold; font-size: 0.8rem; width: auto; padding: 0 10px;" title="Toggle Language">
+            {{ locale === 'id' ? 'ID' : 'EN' }}
+          </button>
           <div class="topbar-clock">
             <span class="clock-icon">🕐</span>
             <span>{{ currentTime }}</span>
           </div>
           <div v-if="lowStockCount > 0" class="topbar-alert" @click="$router.push('/stock')">
             <span>⚠️</span>
-            <span>{{ lowStockCount }} stok rendah</span>
+            <span>{{ t('topbar.low_stock', { count: lowStockCount }) }}</span>
           </div>
         </div>
       </header>
@@ -90,11 +100,23 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, onMounted, onUnmounted, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useMaterialStore } from '@/stores/materials'
 import { useToastStore } from '@/stores/toast'
+import { useI18n } from 'vue-i18n'
+import { useDark, useToggle } from '@vueuse/core'
+
+const isDark = useDark()
+const toggleDark = useToggle(isDark)
+const { t, locale } = useI18n()
+
+function toggleLocale() {
+  const newLoc = locale.value === 'id' ? 'en' : 'id'
+  locale.value = newLoc
+  localStorage.setItem('locale', newLoc)
+}
 
 const route = useRoute()
 const router = useRouter()
@@ -103,55 +125,67 @@ const materialStore = useMaterialStore()
 const toastStore = useToastStore()
 
 const isCollapsed = ref(false)
+const isMobileOpen = ref(false)
 const currentTime = ref('')
 
-const menuGroups = computed(() => [
-  {
-    label: 'MENU UTAMA',
-    items: [
-      { path: '/', icon: '📊', label: 'Dashboard' },
-      { path: '/pos', icon: '🛒', label: 'Kasir (POS)' },
-    ]
-  },
-  {
-    label: 'KELOLA',
-    items: [
-      { path: '/products', icon: '📦', label: 'Produk' },
-      { path: '/categories', icon: '🏷️', label: 'Kategori' },
-      { path: '/materials', icon: '🧪', label: 'Bahan Baku' },
-      { path: '/stock', icon: '📋', label: 'Pergerakan Stok' },
-    ]
-  },
-  {
-    label: 'LAPORAN',
-    items: [
-      { path: '/transactions', icon: '💰', label: 'Transaksi' },
-      { path: '/reports', icon: '📈', label: 'Laporan' },
-    ]
-  },
-  {
-    label: 'SISTEM',
-    items: [
-      { path: '/users', icon: '👥', label: 'Pengguna' },
-      { path: '/audit-log', icon: '📝', label: 'Audit Log' },
-      { path: '/settings', icon: '⚙️', label: 'Pengaturan' },
-    ]
-  }
-])
+watch(() => route.path, () => {
+  isMobileOpen.value = false
+})
+
+const menuGroups = computed(() => {
+  const groups = [
+    {
+      label: t('menu.main_menu'),
+      items: [
+        { path: '/', icon: '📊', label: t('menu.dashboard'), id: 'all' },
+        { path: '/pos', icon: '🛒', label: t('menu.pos'), id: 'pos' },
+      ]
+    },
+    {
+      label: t('menu.manage'),
+      items: [
+        { path: '/products', icon: '📦', label: t('menu.products'), id: 'products' },
+        { path: '/categories', icon: '🏷️', label: t('menu.categories'), id: 'categories' },
+        { path: '/materials', icon: '🧪', label: t('menu.materials'), id: 'materials' },
+        { path: '/stock', icon: '📋', label: t('menu.stock'), id: 'stock' },
+      ]
+    },
+    {
+      label: t('menu.reports_group'),
+      items: [
+        { path: '/transactions', icon: '💰', label: t('menu.transactions'), id: 'transactions' },
+        { path: '/reports', icon: '📈', label: t('menu.reports'), id: 'reports' },
+      ]
+    },
+    {
+      label: t('menu.system'),
+      items: [
+        { path: '/users', icon: '👥', label: t('menu.users'), id: 'users' },
+        { path: '/audit-log', icon: '📝', label: t('menu.audit_log'), id: 'users' },
+        { path: '/settings', icon: '⚙️', label: t('menu.settings'), id: 'settings' },
+      ]
+    }
+  ]
+
+  return groups.map(g => ({
+    ...g,
+    items: g.items.filter(i => auth.hasPermission(i.id))
+  })).filter(g => g.items.length > 0)
+})
 
 const currentPageTitle = computed(() => {
   const titles = {
-    '/': 'Dashboard',
-    '/pos': 'Kasir (POS)',
-    '/products': 'Manajemen Produk',
-    '/categories': 'Manajemen Kategori',
-    '/materials': 'Bahan Baku',
-    '/stock': 'Pergerakan Stok',
-    '/transactions': 'Riwayat Transaksi',
-    '/reports': 'Laporan Penjualan',
-    '/users': 'Manajemen Pengguna',
-    '/audit-log': 'Audit Log',
-    '/settings': 'Pengaturan',
+    '/': t('menu.dashboard'),
+    '/pos': t('menu.pos'),
+    '/products': t('menu.products'),
+    '/categories': t('menu.categories'),
+    '/materials': t('menu.materials'),
+    '/stock': t('menu.stock'),
+    '/transactions': t('menu.transactions'),
+    '/reports': t('menu.reports'),
+    '/users': t('menu.users'),
+    '/audit-log': t('menu.audit_log'),
+    '/settings': t('menu.settings'),
   }
   return titles[route.path] || 'KasirKu'
 })

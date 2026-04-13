@@ -21,6 +21,11 @@ class SettingController extends Controller
             'address' => $settings['address'] ?? ($tenant->address ?? ''),
             'phone' => $settings['phone'] ?? ($tenant->phone ?? ''),
             'receiptFooter' => $settings['receiptFooter'] ?? ($tenant->receipt_footer ?? 'Terima Kasih!'),
+            'rolePermissions' => json_decode($settings['rolePermissions'] ?? 'null', true) ?: [
+                'manager' => ['products', 'categories', 'materials', 'stock', 'transactions', 'reports', 'users', 'pos', 'settings'],
+                'kasir' => ['pos', 'transactions', 'products_view', 'stock_view'],
+                'staff' => ['pos', 'stock_view']
+            ],
         ]);
     }
 
@@ -31,14 +36,16 @@ class SettingController extends Controller
             'address' => 'nullable|string',
             'phone' => 'nullable|string',
             'receiptFooter' => 'nullable|string',
+            'rolePermissions' => 'nullable|array',
         ]);
 
         $tenantId = $request->user()->tenant_id;
 
         foreach ($data as $key => $value) {
+            $storeValue = is_array($value) ? json_encode($value) : $value;
             Setting::updateOrCreate(
                 ['tenant_id' => $tenantId, 'key' => $key],
-                ['value' => $value]
+                ['value' => $storeValue]
             );
         }
 

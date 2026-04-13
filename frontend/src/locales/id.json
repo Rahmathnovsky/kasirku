@@ -1,0 +1,23 @@
+{
+  "menu": {
+    "main_menu": "MENU UTAMA",
+    "dashboard": "Dashboard",
+    "pos": "Kasir (POS)",
+    "manage": "KELOLA",
+    "products": "Produk",
+    "categories": "Kategori",
+    "materials": "Bahan Baku",
+    "stock": "Pergerakan Stok",
+    "reports_group": "LAPORAN",
+    "transactions": "Transaksi",
+    "reports": "Laporan",
+    "system": "SISTEM",
+    "users": "Pengguna",
+    "audit_log": "Audit Log",
+    "settings": "Pengaturan"
+  },
+  "topbar": {
+    "low_stock": "{count} stok rendah",
+    "logout": "Keluar"
+  }
+}

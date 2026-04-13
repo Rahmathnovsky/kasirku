@@ -30,11 +30,13 @@ class UserController extends Controller
             'role' => 'required|in:owner,manager,kasir,staff',
         ]);
 
-        $myLevel = $this->roleHierarchy[$request->user()->role] ?? 99;
-        $newLevel = $this->roleHierarchy[$data['role']] ?? 99;
+        $myRole = $request->user()->role ?? 'NULL_ROLE';
+        $myLevel = $this->roleHierarchy[strtolower($myRole)] ?? 99;
+        $newRole = $data['role'];
+        $newLevel = $this->roleHierarchy[strtolower($newRole)] ?? 99;
 
         if ($newLevel <= $myLevel) {
-            return response()->json(['message' => 'Tidak bisa membuat user di level yang sama atau lebih tinggi'], 403);
+            return response()->json(['message' => "Tidak bisa membuat user di level yang sama atau lebih tinggi. Debug: myRole=$myRole ($myLevel), newRole=$newRole ($newLevel)"], 403);
         }
 
         $data['tenant_id'] = $request->user()->tenant_id;

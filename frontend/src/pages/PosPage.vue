@@ -514,4 +514,24 @@ function formatDate(dateStr) {
 .receipt-total-section { margin: 8px 0; }
 .receipt-row { display: flex; justify-content: space-between; font-weight: 600; }
 .receipt-footer { text-align: center; margin-top: 8px; font-size: 11px; color: var(--text-muted); }
+
+@media (max-width: 768px) {
+  .pos-page {
+    flex-direction: column;
+    height: auto;
+    margin: -16px;
+  }
+  .pos-left {
+    flex: none;
+    height: 55vh;
+  }
+  .pos-right {
+    width: 100%;
+    border-left: none;
+    border-top: 1px solid var(--border-color);
+  }
+  .payment-methods {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
 </style>

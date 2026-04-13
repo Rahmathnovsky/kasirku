@@ -18,6 +18,7 @@ export const useAuthStore = defineStore('auth', () => {
       token.value = data.token
       localStorage.setItem('kasirku_user', JSON.stringify(data.user))
       localStorage.setItem('kasirku_token', data.token)
+      await fetchSettings()
       return { success: true }
     } catch (error) {
       const msg = error.response?.data?.message || error.response?.data?.errors?.email?.[0] || 'Login gagal'
@@ -40,17 +41,29 @@ export const useAuthStore = defineStore('auth', () => {
       const { data } = await api.get('/me')
       user.value = data
       localStorage.setItem('kasirku_user', JSON.stringify(data))
+      await fetchSettings()
+    } catch (e) { /* ignore */ }
+  }
+
+  const rolePermissions = ref({
+    owner: ['all'],
+    manager: ['products', 'categories', 'materials', 'stock', 'transactions', 'reports', 'users', 'pos', 'settings'],
+    kasir: ['pos', 'transactions'],
+    staff: ['pos']
+  })
+
+  async function fetchSettings() {
+    try {
+      const { data } = await api.get('/settings')
+      if (data.rolePermissions) {
+        rolePermissions.value = { ...rolePermissions.value, ...data.rolePermissions }
+      }
     } catch (e) { /* ignore */ }
   }
 
   function hasPermission(permission) {
-    const permissions = {
-      owner: ['all'],
-      manager: ['products', 'categories', 'materials', 'stock', 'transactions', 'reports', 'users_below', 'pos', 'settings'],
-      kasir: ['pos', 'transactions', 'products_view', 'stock_view'],
-      staff: ['pos', 'stock_view']
-    }
-    const rolePerms = permissions[userRole.value] || []
+    if (userRole.value === 'owner') return true
+    const rolePerms = rolePermissions.value[userRole.value] || []
     return rolePerms.includes('all') || rolePerms.includes(permission)
   }
 
@@ -62,7 +75,7 @@ export const useAuthStore = defineStore('auth', () => {
   ]
 
   return {
-    user, token, isAuthenticated, userName, userRole, tenantName,
-    login, logout, fetchMe, hasPermission, demoUsers
+    user, token, isAuthenticated, userName, userRole, tenantName, rolePermissions,
+    login, logout, fetchMe, fetchSettings, hasPermission, demoUsers
   }
 })

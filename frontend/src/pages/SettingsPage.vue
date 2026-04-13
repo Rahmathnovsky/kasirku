@@ -4,7 +4,7 @@
       <div><h1 class="page-title">Pengaturan</h1><p class="page-subtitle">Konfigurasi toko dan profil</p></div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(300px, 1fr));gap:16px;">
       <div class="glass-card">
         <h3 class="card-title">🏪 Informasi Toko</h3>
         <div style="display:flex;flex-direction:column;gap:12px">

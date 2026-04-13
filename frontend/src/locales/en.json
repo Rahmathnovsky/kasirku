@@ -1,0 +1,23 @@
+{
+  "menu": {
+    "main_menu": "MAIN MENU",
+    "dashboard": "Dashboard",
+    "pos": "POS (Cashier)",
+    "manage": "MANAGE",
+    "products": "Products",
+    "categories": "Categories",
+    "materials": "Raw Materials",
+    "stock": "Stock Movement",
+    "reports_group": "REPORTS",
+    "transactions": "Transactions",
+    "reports": "Reports",
+    "system": "SYSTEM",
+    "users": "Users",
+    "audit_log": "Audit Log",
+    "settings": "Settings"
+  },
+  "topbar": {
+    "low_stock": "{count} low stock",
+    "logout": "Logout"
+  }
+}
