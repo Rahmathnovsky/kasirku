@@ -13,6 +13,9 @@ use App\Http\Controllers\Api\DashboardController;
 use Illuminate\Support\Facades\Route;
 
 // Public routes
+Route::get('/health', function () {
+    return response()->json(['status' => 'ok', 'timestamp' => now()]);
+});
 Route::post('/login', [AuthController::class, 'login']);
 
 // Protected routes
