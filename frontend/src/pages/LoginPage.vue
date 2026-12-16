@@ -47,16 +47,6 @@
             <span>→</span>
           </button>
         </form>
-
-        <div class="demo-accounts">
-          <p class="demo-title">Demo Accounts</p>
-          <div class="demo-list">
-            <button v-for="demo in demoList" :key="demo.email" class="demo-item" @click="fillDemo(demo)">
-              <span class="demo-role">{{ demo.role }}</span>
-              <span class="demo-email">{{ demo.email }}</span>
-            </button>
-          </div>
-        </div>
       </div>
 
       <p class="login-footer">© 2026 KasirKu — Smart POS System</p>
@@ -76,18 +66,6 @@ const email = ref('')
 const password = ref('')
 const errorMsg = ref('')
 const loading = ref(false)
-
-const demoList = [
-  { role: 'Owner', email: 'owner@kasirku.com' },
-  { role: 'Manager', email: 'manager@kasirku.com' },
-  { role: 'Kasir', email: 'kasir@kasirku.com' },
-]
-
-function fillDemo(demo) {
-  email.value = demo.email
-  password.value = 'password'
-  errorMsg.value = ''
-}
 
 async function handleLogin() {
   loading.value = true
@@ -219,53 +197,6 @@ async function handleLogin() {
   color: var(--danger);
   font-size: 0.8rem;
   text-align: center;
-}
-
-.demo-accounts {
-  margin-top: 24px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border-color);
-}
-
-.demo-title {
-  font-size: 0.7rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--text-muted);
-  text-align: center;
-  margin-bottom: 12px;
-}
-
-.demo-list {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.demo-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 8px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--bg-input);
-  border: 1px solid transparent;
-  transition: all var(--transition-fast);
-  font-size: 0.8rem;
-}
-
-.demo-item:hover {
-  border-color: var(--primary);
-  background: var(--primary-light);
-}
-
-.demo-role {
-  font-weight: 600;
-  color: var(--primary-hover);
-}
-
-.demo-email {
-  color: var(--text-muted);
 }
 
 .login-footer {

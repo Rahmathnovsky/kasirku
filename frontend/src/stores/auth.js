@@ -67,15 +67,8 @@ export const useAuthStore = defineStore('auth', () => {
     return rolePerms.includes('all') || rolePerms.includes(permission)
   }
 
-  // Demo users for login page display only
-  const demoUsers = [
-    { id: 1, name: 'Admin Owner', email: 'owner@kasirku.com', password: 'password', role: 'owner' },
-    { id: 2, name: 'Budi Manager', email: 'manager@kasirku.com', password: 'password', role: 'manager' },
-    { id: 3, name: 'Sari Kasir', email: 'kasir@kasirku.com', password: 'password', role: 'kasir' },
-  ]
-
   return {
     user, token, isAuthenticated, userName, userRole, tenantName, rolePermissions,
-    login, logout, fetchMe, fetchSettings, hasPermission, demoUsers
+    login, logout, fetchMe, fetchSettings, hasPermission
   }
 })
